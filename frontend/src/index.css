@@ -31,7 +31,7 @@
   --color-sand-500: #b89242;
 
   /* ── Cream (backgrounds) ── */
-  --color-cream-50:  #FAFBF3;
+  --color-cream-50:  #FAF8F3;
   --color-cream-100: #f5f6ec;
   --color-cream-200: #eceee0;
 
@@ -80,4 +80,13 @@ body {
 
 html, body, #root {
   height: 100%;
+}
+
+/* ── Slide-up animation for mobile drawer ── */
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.animate-slide-up {
+  animation: slide-up 0.25s ease-out;
 }

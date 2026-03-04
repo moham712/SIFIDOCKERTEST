@@ -3,6 +3,8 @@ import { AuthProvider } from './context/AuthContext'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import Home from './pages/Home'
+import AmateurProfilePage from './pages/AmateurProfilePage'
+import ExpertProfilePage from './pages/ExpertProfilePage'
 
 export default function App() {
   return (
@@ -12,6 +14,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/profile/amateur" element={<AmateurProfilePage />} />
+          <Route path="/profile/expert" element={<ExpertProfilePage />} />
           {/* Default redirect to login */}
           <Route path="/" element={<Navigate to="/login" replace />} />
         </Routes>

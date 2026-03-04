@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#C87137', // Folktie orange/brown color
+        primary: '#B86A3C', // Folktie orange/brown color
       }
     },
   },
