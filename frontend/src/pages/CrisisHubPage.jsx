@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProfileSidebar from '../components/ProfileSidebar';
+import { Camera, TriangleAlert, Loader2 } from 'lucide-react';
 
 const CATEGORIES = [
   'Roman Heritage',
@@ -125,10 +126,7 @@ function PhotoUpload({ photos, onAdd, onRemove, error }) {
             {photos.length === 0 && (
               <span className="absolute top-1.5 right-1.5 text-[10px] font-semibold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">Required</span>
             )}
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
-            </svg>
+            <Camera size={24} strokeWidth={1.5} />
             <span className="text-xs font-medium">Add photos of damage</span>
             <span className="text-[10px] text-[#B8A898]">{photos.length}/{MAX}</span>
           </label>
@@ -415,9 +413,7 @@ export default function CrisisHubPage() {
                   {errors.submit && <p className="text-xs text-red-500 mr-3">{errors.submit}</p>}
                   <button type="button" onClick={handleSubmit} disabled={isLoading}
                     className="flex items-center gap-2 bg-[#B86A3C] hover:bg-[#A05A30] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition-colors shadow-sm">
-                    {isLoading ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> Submitting...</> : <><span>Submit Danger Alert</span><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-                    </svg></>
+                    {isLoading ? <><Loader2 size={16} className="animate-spin" /> Submitting...</> : <><span>Submit Danger Alert</span><TriangleAlert size={16} strokeWidth={2} /></>
                     }
                   </button>
                 </div>

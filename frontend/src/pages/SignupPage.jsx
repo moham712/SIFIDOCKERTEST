@@ -13,14 +13,9 @@ import AuthHeroPanel from '../features/auth/components/AuthHeroPanel'
 import AmateurForm from '../features/auth/forms/AmateurForm'
 import ExpertForm from '../features/auth/forms/ExpertForm'
 
-import registerHero from '../assets/images/register-hero.jpg'
+import { ArrowLeft } from 'lucide-react'
 
-/* ── Back arrow icon ── */
-const BackArrow = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-  </svg>
-)
+import registerHero from '../assets/images/register-hero.jpg'
 
 export default function SignupPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -56,7 +51,7 @@ export default function SignupPage() {
         {/* Mobile header */}
         <header className="lg:hidden flex items-center justify-center relative px-6 py-4 border-b border-charcoal-100/60">
           <Link to="/login" className="absolute left-5 text-charcoal-400 hover:text-charcoal-500 transition-colors">
-            <BackArrow />
+            <ArrowLeft size={20} strokeWidth={2} />
           </Link>
           <span className="text-sm font-semibold text-charcoal-500">
             {activeTab === 'expert' ? 'Expert Portal' : 'Algerian Heritage'}

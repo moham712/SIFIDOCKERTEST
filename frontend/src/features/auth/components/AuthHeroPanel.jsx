@@ -14,6 +14,8 @@
  *  • Feature pills use a subtle glass-morphism look.
  */
 
+import { Camera, BookOpen, BadgeCheck } from 'lucide-react'
+
 import logoIcon from '../../../assets/images/logo.svg'
 import logoText from '../../../assets/images/logo-text.svg'
 
@@ -26,26 +28,6 @@ function FeatureBadge({ icon, text }) {
     </div>
   )
 }
-
-/* ── Icon components ── */
-const CaptureIcon = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
-  </svg>
-)
-
-const ShareIcon = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-  </svg>
-)
-
-const VerifiedIcon = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.745 3.745 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
-  </svg>
-)
 
 /**
  * @param {Object}  props
@@ -100,10 +82,10 @@ export default function AuthHeroPanel({
 
             {/* Feature badges */}
             <div className="flex flex-wrap gap-2.5">
-              <FeatureBadge icon={<CaptureIcon />} text="Capture Heritage" />
-              <FeatureBadge icon={<ShareIcon />} text="Share Knowledge" />
+              <FeatureBadge icon={<Camera size={16} strokeWidth={2} />} text="Capture Heritage" />
+              <FeatureBadge icon={<BookOpen size={16} strokeWidth={2} />} text="Share Knowledge" />
               {showVerified && (
-                <FeatureBadge icon={<VerifiedIcon />} text="Verified Content" />
+                <FeatureBadge icon={<BadgeCheck size={16} strokeWidth={2} />} text="Verified Content" />
               )}
             </div>
           </div>
