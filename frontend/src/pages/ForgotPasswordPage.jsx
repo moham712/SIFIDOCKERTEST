@@ -1,6 +1,6 @@
 /**
  * ForgotPasswordPage — 4-step password reset flow.
- * Follows the same split-screen layout as LoginPage with AuthHeroPanel.
+ * Renders a single centered card layout with a top header bar (no split-screen or AuthHeroPanel).
  * 
  * In your router file (e.g. App.jsx or router.jsx), add:
  * <Route path="/forgot-password" element={<ForgotPasswordPage />} />
