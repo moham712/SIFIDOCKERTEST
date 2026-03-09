@@ -8,6 +8,7 @@
 
 import { useState } from 'react'
 import ProfileSidebar from '../components/ProfileSidebar'
+import { useSidebar } from '../context/SidebarContext'
 import ProfileHeader from '../features/profile/components/ProfileHeader'
 import GalleryGrid from '../features/profile/components/GalleryGrid'
 import EditExpertModal from '../features/profile/components/EditExpertModal'
@@ -33,7 +34,7 @@ const MOCK_STATS = {
 export default function ExpertProfilePage() {
   const [editOpen, setEditOpen] = useState(false)
   const [user, setUser] = useState(MOCK_USER)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const { collapsed: sidebarCollapsed, toggle: toggleSidebar } = useSidebar()
 
   const handleSave = (updatedData) => {
     setUser((prev) => ({
@@ -53,7 +54,7 @@ export default function ExpertProfilePage() {
       <ProfileSidebar
         isExpert
         collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed((p) => !p)}
+        onToggle={toggleSidebar}
         activeItem="profile"
       />
 

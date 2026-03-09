@@ -8,11 +8,13 @@
 
 import { useState } from 'react'
 import { Calendar, Image } from 'lucide-react'
-
+import monument1 from '../../../assets/images/monuments/monument1.jpg'
+import monument5 from '../../../assets/images/monuments/monument5.jpg'  
+import monument6 from '../../../assets/images/monuments/monument6.jpg'
 const placeholderItems = [
-  { id: 1, title: 'Details of Ketchawa Mosque',  date: 'Oct 12, 2023', image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=400&q=75' },
-  { id: 2, title: 'Tipaza Roman Ruins Survey',   date: 'Sep 28, 2023', image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&q=75' },
-  { id: 3, title: 'Mansourah Minaret Study',     date: 'Aug 15, 2023', image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=400&q=75' },
+  { id: 1, title: 'Details of Ketchawa Mosque',  date: 'Oct 12, 2023', image: monument1 },
+  { id: 2, title: 'Tipaza Roman Ruins Survey',   date: 'Sep 28, 2023', image: monument5 },
+  { id: 3, title: 'Mansourah Minaret Study',     date: 'Aug 15, 2023', image: monument6 },
 ]
 
 export default function GalleryGrid({ items = placeholderItems, tabs = ['My Gallery'] }) {

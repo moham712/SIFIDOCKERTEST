@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ProfileSidebar from '../components/ProfileSidebar';
+import { useSidebar } from '../context/SidebarContext';
 
 const CATEGORIES = [
   'Roman Heritage',
@@ -576,12 +577,12 @@ function DangerForm() {
 
 /* ── Page ── */
 export default function ContributePage() {
-  const [collapsed, setCollapsed] = useState(false);
+  const { collapsed, toggle: toggleSidebar } = useSidebar();
   const [tab, setTab] = useState('standard');
 
   return (
     <div className="flex min-h-screen bg-[#FAF8F3]">
-      <ProfileSidebar activeItem="contribute" collapsed={collapsed} onToggle={() => setCollapsed((p) => !p)} />
+      <ProfileSidebar activeItem="contribute" collapsed={collapsed} onToggle={toggleSidebar} />
       <main className={`flex-1 transition-all duration-300 ${collapsed ? 'lg:ml-[72px]' : 'lg:ml-[240px]'} mb-20 lg:mb-0`}>
         <div className="max-w-2xl mx-auto px-4 py-10">
           <div className="text-center mb-8">
