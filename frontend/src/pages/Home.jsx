@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import '../App.css'
 import FolkTiePost from '../components/FolkTiePost'
 import monument2 from '../assets/images/monuments/monument1.jpg'
