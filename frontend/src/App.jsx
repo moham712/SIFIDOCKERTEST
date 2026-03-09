@@ -6,7 +6,7 @@ import Home from './pages/Home'
 import AmateurProfilePage from './pages/AmateurProfilePage'
 import ExpertProfilePage from './pages/ExpertProfilePage'
 import ContributePage from './pages/ContributePage'
-
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 export default function App() {
   return (
     <Router>
@@ -18,6 +18,7 @@ export default function App() {
           <Route path="/profile/amateur" element={<AmateurProfilePage />} />
           <Route path="/profile/expert" element={<ExpertProfilePage />} />
           <Route path="/contribute" element={<ContributePage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           {/* Default redirect to login */}
           <Route path="/" element={<Navigate to="/login" replace />} />
         </Routes>

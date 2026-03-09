@@ -90,3 +90,15 @@ html, body, #root {
 .animate-slide-up {
   animation: slide-up 0.25s ease-out;
 }
+
+/* ------------------------------------------------------------------------- */
+/* Hide native browser password‑reveal/clear icons so our custom toggle is the
+   only eye shown. Chrome/Edge/IE insert their own eye/lock button which
+   briefly appears when the user starts typing, causing two overlapping
+   icons. The rules below clamp those built‑ins. */
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-textfield-decoration-container {
+  display: none !important;
+}

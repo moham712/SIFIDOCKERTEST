@@ -6,6 +6,8 @@
  *   options — array of { value, label } objects
  */
 
+import { ChevronDown } from 'lucide-react'
+
 export default function FormSelect({
   label,
   value,
@@ -48,16 +50,11 @@ export default function FormSelect({
         </select>
 
         {/* Chevron */}
-        <svg
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-charcoal-300"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
+        <ChevronDown
+          size={16}
           strokeWidth={2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-        </svg>
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-300"
+        />
       </div>
 
       {error && (
