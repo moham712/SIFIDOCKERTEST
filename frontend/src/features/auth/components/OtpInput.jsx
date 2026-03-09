@@ -22,6 +22,9 @@ export default function OtpInput({ value, onChange }) {
       return
     }
 
+    // Reject non-digit characters
+    if (inputValue && !/^\d$/.test(inputValue)) return
+
     // Update the digit at this index
     const digits = Array.from({ length: 6 }, (_, i) => value[i] || '')
     digits[index] = inputValue
