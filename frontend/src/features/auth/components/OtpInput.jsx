@@ -16,12 +16,6 @@ export default function OtpInput({ value, onChange }) {
   }, [])
 
   const handleChange = (index, inputValue) => {
-    if (inputValue.length > 1) {
-      // Handle paste
-      handlePaste(inputValue, index)
-      return
-    }
-
     // Update the digit at this index
     const digits = Array.from({ length: 6 }, (_, i) => value[i] || '')
     digits[index] = inputValue
@@ -53,8 +47,10 @@ export default function OtpInput({ value, onChange }) {
     }
   }
 
-  const handlePaste = (pastedData, startIndex) => {
+  const handlePaste = (e, startIndex) => {
+    e.preventDefault()
     // Extract only digits from pasted data
+    const pastedData = e.clipboardData.getData('text')
     const digits = pastedData.replace(/\D/g, '').slice(0, 6)
     
     // Create new value by combining existing digits with pasted ones
@@ -85,6 +81,7 @@ export default function OtpInput({ value, onChange }) {
           value={digit}
           onChange={(e) => handleChange(index, e.target.value)}
           onKeyDown={(e) => handleKeyDown(index, e)}
+          onPaste={(e) => handlePaste(e, index)}
           className={`
             w-12 h-14 text-center text-xl font-display font-bold rounded-xl border transition-all duration-150
             ${digit 
