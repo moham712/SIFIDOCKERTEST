@@ -1,36 +1,35 @@
+
 import { useState } from "react";
 import {
-  Compass,
+  Flame,
   MessageCircle,
   Share2,
   Bookmark,
-  Star,
-  Search,
   MoreHorizontal,
-  Shield,
   ShieldCheck,
   MapPin,
+  ScanSearch,
+  ArrowUpRight,
 } from "lucide-react";
 
-/* ─────────────────────────────────────────────
- * FolkTiePost Component
- * ───────────────────────────────────────────── */
-
 export default function FolkTiePost({
+  postId = '',
   authorName = "Heritage Explorer",
+  authorHandle = '',
   authorAvatar = "",
   timestamp = "Just now",
-  authorHandle = '',
-  location = "",
   isExpert = false,
   isMonumentInDanger = false,
-  category = "Architecture",
+  category = "Heritage",
+  location = "",
   title = "",
   description = "",
   imageUrl = "",
   reactionCount = 0,
   commentCount = 0,
+  shareCount = 0,
   annotationCount = 0,
+  onNavigate = () => {},
 }) {
   const [reacted, setReacted] = useState(false);
   const [reactions, setReactions] = useState(reactionCount);
@@ -46,93 +45,99 @@ export default function FolkTiePost({
   }
 
   return (
-    <article className="bg-white rounded-2xl shadow-sm shadow-charcoal-500/5 border border-charcoal-100/60 overflow-hidden">
-{/* ── Header ── */}
-{/* ── Header ── */}
-<div className="px-5 pt-4 pb-3">
-  <div className="flex items-center justify-between">
-    <div className="flex items-center gap-3">
-
-      {/* Avatar */}
-      {authorAvatar ? (
-        <img
-          src={authorAvatar}
-          alt={authorName}
-          className="w-11 h-11 rounded-full object-cover"
-        />
-      ) : (
-        <div className="w-11 h-11 rounded-full bg-[#F5E6D8] flex items-center justify-center">
-          <span className="text-sm font-bold text-[#C4845A]">
-            {authorName.charAt(0).toUpperCase()}
-          </span>
-        </div>
-      )}
-
-      {/* Author info */}
-      <div className="flex flex-col gap-0.5">
-
-        {/* Row 1 — name + timestamp */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-bold text-charcoal-500">
-            {authorName}
-          </span>
-          <span className="text-xs text-charcoal-300">{timestamp}</span>
-        </div>
-
-        {/* Row 2 — expert badge */}
-        {isExpert && (
-          <div className="flex items-center gap-1">
-            <ShieldCheck size={13} strokeWidth={2} className="text-[#0D7A5F]" />
-            <span className="text-[10px] font-extrabold tracking-widest uppercase text-[#0D7A5F]">
-              Verified Heritage Scholar
-            </span>
-          </div>
-        )}
-
-      </div>
-    </div>
-
-    {/* More options */}
-    <button
-      className="p-1.5 rounded-full hover:bg-charcoal-50 transition-colors text-charcoal-300 hover:text-charcoal-400"
-      aria-label="More options"
+    <article
+      className={`bg-[#FAF8F3] rounded-2xl overflow-hidden transition-all duration-200 ${
+        isMonumentInDanger
+          ? 'border-2 border-[#8B1A1A] ring-1 ring-[#8B1A1A]/20'
+          : 'border border-[#E6D3A3]'
+      }`}
     >
-      <MoreHorizontal size={20} strokeWidth={1.8} />
-    </button>
-  </div>
+      {/* ── Header ── */}
+      <div className="px-5 pt-4 pb-3">
+        {/* Row 1 — Avatar + name + handle + timestamp + danger badge + more button */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            {/* Avatar */}
+            {authorAvatar ? (
+              <img
+                src={authorAvatar}
+                alt={authorName}
+                className="w-11 h-11 rounded-full object-cover flex-shrink-0"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-full bg-[#E6D3A3] flex items-center justify-center flex-shrink-0">
+                <span className="text-sm font-bold text-[#B86A3C]">
+                  {authorName.charAt(0).toUpperCase()}
+                </span>
+              </div>
+            )}
 
-  {/* ── Monument in Danger Alert ── */}
-  {isMonumentInDanger && (
-    <div className="mt-3 flex items-center gap-2 px-3.5 py-2 rounded-lg bg-primary-50 border border-primary-200">
-      <span className="text-base leading-none">⚠️</span>
-      <span className="text-xs font-bold tracking-wide uppercase text-primary-600">
-        Monument in Danger
-      </span>
-    </div>
-  )}
+            <div className="flex flex-col min-w-0 flex-1">
+              {/* Name + handle + timestamp */}
+              <div className="flex items-center gap-2">
+                <span className={`text-sm text-[#2A2A2A] truncate max-w-[120px] ${isExpert ? 'font-extrabold' : 'font-bold'}`}>
+                  {authorName}
+                </span>
+                {authorHandle && (
+                  <span className="text-xs text-[#2A2A2A]/50 truncate max-w-[100px]">
+                    {authorHandle}
+                  </span>
+                )}
+                <span className="text-xs text-[#2A2A2A]/50">{timestamp}</span>
+              </div>
 
-  {/* ── Category + Location row ── */}
-  <div className="mt-3 flex items-center gap-3">
-    <span className="inline-block px-3 py-1 rounded-full bg-olive-50 border border-olive-200 text-[11px] font-semibold tracking-wide uppercase text-olive-600">
-      {category}
-    </span>
-    {location && (
-      <div className="flex items-center gap-1 text-charcoal-300">
-        <MapPin size={12} strokeWidth={2} />
-        <span className="text-xs">{location}</span>
+              {/* Verified Expert badge */}
+              {isExpert && (
+                <div className="flex items-center gap-1 mt-0.5">
+                  <ShieldCheck size={13} strokeWidth={2} className="text-[#0D7A5F]" />
+                  <span className="text-[10px] font-extrabold tracking-widest uppercase text-[#0D7A5F]" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    Verified Expert
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right side — Monument in Danger badge + More button */}
+          <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+            {isMonumentInDanger && (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#8B1A1A] text-white text-[9px] font-extrabold tracking-widest uppercase whitespace-nowrap">
+                Monument in Danger
+              </span>
+            )}
+            
+          </div>
+ 
+
+        </div>
+
+        {/* Row 3 — Category badge + location */}
+        <div className="mt-3 flex items-center gap-3">
+          <span className="inline-block px-3 py-1 rounded-full border border-[#6F7C4A] bg-[#FAF8F3] text-[11px] font-semibold tracking-wide uppercase text-[#6F7C4A]">
+            {category}
+          </span>
+          {location && (
+            <div className="flex items-center gap-1 text-[#2A2A2A]/50">
+              <MapPin size={12} strokeWidth={2} />
+              <span className="text-xs">{location}</span>
+            </div>
+          )}
+        </div>
       </div>
-    )}
-  </div>
-</div>
+
       {/* ── Content ── */}
       <div className="px-5 pb-3">
         {title && (
-          <h2 className="font-display text-lg font-bold text-charcoal-500 leading-snug">
+          <h2
+            className="text-xl font-bold text-[#2A2A2A] leading-snug cursor-pointer hover:underline hover:decoration-[#B86A3C]"
+            style={{ fontFamily: "'Playfair Display', serif" }}
+            onClick={() => onNavigate(postId)}
+          >
             {title}
           </h2>
         )}
         {description && (
-          <p className="mt-1.5 text-sm text-charcoal-300 leading-relaxed line-clamp-3">
+          <p className="mt-1.5 text-sm text-[#2A2A2A]/60 leading-relaxed line-clamp-3" style={{ fontFamily: 'Inter, sans-serif' }}>
             {description}
           </p>
         )}
@@ -140,20 +145,18 @@ export default function FolkTiePost({
 
       {/* ── Image ── */}
       {imageUrl && (
-        <div className="relative mx-5 mb-4 rounded-xl overflow-hidden">
+        <div className="relative mx-4 mb-4 h-64 rounded-xl overflow-hidden">
           <img
             src={imageUrl}
             alt={title || "Heritage post"}
-            className="w-full h-64 object-cover"
+            className="w-full h-full object-cover"
           />
-          {/* Dark gradient overlay — bottom-left annotation badge */}
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent" />
           {annotationCount > 0 && (
             <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-white">
-              <Search size={16} strokeWidth={2} />
+              <ScanSearch size={14} strokeWidth={2} />
               <span className="text-xs font-medium">
-                {annotationCount} Interactive Annotation
-                {annotationCount !== 1 ? "s" : ""}
+                {annotationCount} Interactive Annotation{annotationCount !== 1 ? "s" : ""}
               </span>
             </div>
           )}
@@ -164,33 +167,31 @@ export default function FolkTiePost({
       <div className="px-5 pb-4 pt-1 flex items-center justify-between">
         {/* Left actions */}
         <div className="flex items-center gap-1">
-          {/* Compass / Boussole reaction */}
+          {/* Flame reaction */}
           <button
             onClick={handleReaction}
-            className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all duration-200 ${
-              reacted
-                ? "bg-primary-50 text-primary-500"
-                : "text-charcoal-300 hover:bg-charcoal-50 hover:text-charcoal-400"
-            }`}
-            aria-label={reacted ? "Remove reaction" : "React with compass"}
+            className="flex items-center gap-1.5 px-2 py-1.5 transition-all duration-200"
+            aria-label="React"
           >
-            <Compass
+            <Flame
               size={20}
               strokeWidth={1.6}
               className={`transition-transform duration-200 ${
                 reacted
-                  ? "scale-110 fill-primary-500/20"
-                  : "group-hover:scale-105"
+                  ? "text-[#B86A3C] scale-110"
+                  : "text-[#2A2A2A]/40 hover:text-[#2A2A2A]/60"
               }`}
             />
-            <span className="text-sm font-medium tabular-nums">
+            <span className={`text-sm font-medium tabular-nums ${
+              reacted ? "text-[#B86A3C]" : "text-[#2A2A2A]/40"
+            }`}>
               {reactions}
             </span>
           </button>
 
           {/* Comment */}
           <button
-            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full text-charcoal-300 hover:bg-charcoal-50 hover:text-charcoal-400 transition-colors"
+            className="flex items-center gap-1.5 px-2 py-1.5 text-[#2A2A2A]/40 hover:text-[#2A2A2A]/60 transition-colors"
             aria-label="Comments"
           >
             <MessageCircle size={20} strokeWidth={1.6} />
@@ -201,81 +202,96 @@ export default function FolkTiePost({
 
           {/* Share */}
           <button
-            className="p-2 rounded-full text-charcoal-300 hover:bg-charcoal-50 hover:text-charcoal-400 transition-colors"
+            className="flex items-center gap-1.5 px-2 py-1.5 text-[#2A2A2A]/40 hover:text-[#2A2A2A]/60 transition-colors"
             aria-label="Share"
           >
             <Share2 size={20} strokeWidth={1.6} />
+            <span className="text-sm font-medium tabular-nums">
+              {shareCount}
+            </span>
           </button>
         </div>
 
-        {/* Right — Bookmark */}
-        <button
-          onClick={handleSave}
-          className={`p-2 rounded-full transition-all duration-200 ${
-            saved
-              ? "text-primary-500 bg-primary-50"
-              : "text-charcoal-300 hover:bg-charcoal-50 hover:text-charcoal-400"
-          }`}
-          aria-label={saved ? "Unsave" : "Save"}
-        >
-          <Bookmark
-            size={20}
-            strokeWidth={1.6}
-            className={`transition-transform duration-200 ${saved ? "scale-110 fill-primary-500" : ""}`}
-          />
-        </button>
+        {/* Right actions */}
+        <div className="flex items-center gap-1">
+          {/* Bookmark */}
+          <button
+            onClick={handleSave}
+            className="p-2 transition-all duration-200"
+            aria-label="Save post"
+          >
+            <Bookmark
+              size={20}
+              strokeWidth={1.6}
+              className={`transition-transform duration-200 ${
+                saved
+                  ? "text-[#2A2A2A] fill-[#2A2A2A] scale-110"
+                  : "text-[#2A2A2A]/40 hover:text-[#2A2A2A]/60"
+              }`}
+            />
+          </button>
+
+          {/* View full post */}
+          <button
+            onClick={() => onNavigate(postId)}
+            className="p-2 text-[#2A2A2A]/40 hover:text-[#B86A3C] hover:scale-105 transition-all duration-200"
+            aria-label="View full post"
+            title="View full post"
+          >
+            <ArrowUpRight size={20} strokeWidth={1.6} />
+          </button>
+        </div>
       </div>
     </article>
   );
 }
 
 /* ─────────────────────────────────────────────
- * USAGE EXAMPLE:
+ * USAGE EXAMPLES
  * ─────────────────────────────────────────────
  *
  * import FolkTiePost from './components/FolkTiePost'
  *
- * const posts = [
- *   {
- *     authorName: 'Sarah Heritage',
- *     authorAvatar: '/avatars/sarah.jpg',
- *     timestamp: '2 hours ago',
- *     isExpert: true,
- *     isMonumentInDanger: false,
- *     category: 'Architecture',
- *     title: 'The Hidden Mosaics of Djemila',
- *     description:
- *       'Exploring the intricate Roman mosaics preserved in the ancient city of Djemila, a UNESCO World Heritage site in Algeria.',
- *     imageUrl: '/images/monuments/monument1.jpg',
- *     reactionCount: 42,
- *     commentCount: 12,
- *     annotationCount: 3,
- *   },
- *   {
- *     authorName: 'Ahmed Benali',
- *     authorAvatar: '/avatars/ahmed.jpg',
- *     timestamp: '5 hours ago',
- *     isExpert: false,
- *     isMonumentInDanger: true,
- *     category: 'Archaeology',
- *     title: 'Tipasa Ruins Under Threat',
- *     description:
- *       'The coastal erosion near Tipasa is accelerating. Several Roman columns have already fallen into the sea.',
- *     imageUrl: '/images/monuments/monument3.jpg',
- *     reactionCount: 128,
- *     commentCount: 34,
- *     annotationCount: 5,
- *   },
- * ]
+ * // ── Example 1: Standard User Post ──
+ * <FolkTiePost
+ *   postId="post-001"
+ *   authorName="Yasmine Kader"
+ *   authorHandle="@yasmine_k"
+ *   authorAvatar="/avatars/yasmine.jpg"
+ *   timestamp="3 hours ago"
+ *   isExpert={false}
+ *   isMonumentInDanger={false}
+ *   category="Urban Heritage"
+ *   location="Algiers, Algeria"
+ *   title="The Casbah of Algiers: A Living Heritage"
+ *   description="Walking through the narrow streets of the Casbah, you can still feel centuries of history in every stone. The Ottoman-era architecture blends with everyday life in ways few places on earth can match."
+ *   imageUrl="/images/monuments/casbah-algiers.jpg"
+ *   reactionCount={74}
+ *   commentCount={18}
+ *   shareCount={9}
+ *   annotationCount={0}
+ *   onNavigate={(id) => console.log('Navigate to', id)}
+ * />
  *
- * function Feed() {
- *   return (
- *     <div className="max-w-xl mx-auto flex flex-col gap-6 py-8 px-4">
- *       {posts.map((post, i) => (
- *         <FolkTiePost key={i} {...post} />
- *       ))}
- *     </div>
- *   )
- * }
+ * // ── Example 2: Expert + Monument in Danger ──
+ * <FolkTiePost
+ *   postId="post-002"
+ *   authorName="Dr. Amine Mansouri"
+ *   authorHandle="@mansouri_arch"
+ *   authorAvatar="/avatars/mansouri.jpg"
+ *   timestamp="1 day ago"
+ *   isExpert={true}
+ *   isMonumentInDanger={true}
+ *   category="Ancient Civilization"
+ *   location="Batna, Algeria"
+ *   title="Ruins of Timgad: Urgent Conservation Needed"
+ *   description="Recent seismic activity and uncontrolled vegetation growth are accelerating the deterioration of Timgad's Roman arches. Without immediate intervention, we risk losing irreplaceable 2nd-century structures."
+ *   imageUrl="/images/monuments/timgad-ruins.jpg"
+ *   reactionCount={213}
+ *   commentCount={47}
+ *   shareCount={31}
+ *   annotationCount={3}
+ *   onNavigate={(id) => console.log('Navigate to', id)}
+ * />
  *
  * ───────────────────────────────────────────── */

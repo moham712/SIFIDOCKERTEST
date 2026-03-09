@@ -6,53 +6,50 @@ export default function Home() {
 
   return (
     <>
-<div style={{width:'600px', padding:'2rem', display:'flex', gap:'2rem', flexDirection:'column'}}>
-      <FolkTiePost
-        authorName="Fatima Ben"
-        authorAvatar=""
-        timestamp="2 hours ago"
-        isExpert={true}
-        isMonumentInDanger={false}
-        category="Crafts"
-        title="Traditional Moroccan Crafts"
-        description="Discover the beauty of handwoven carpets and their cultural significance."
-        imageUrl={monument2}
-        reactionCount={42}
-        commentCount={8}
-        annotationCount={3}
-      />
-           <FolkTiePost
-        authorName="Sifi Ben"
-        authorAvatar=""
-        timestamp="5 hours ago"
-        isExpert={false}
-        isMonumentInDanger={true}
-        category="Islamique Art"
-        title="Traditional Moroccan Crafts"
-        description="Discover the beauty of handwoven carpets and their cultural significance."
-        imageUrl={monument2}
-        reactionCount={42}
-        commentCount={8}
-        annotationCount={3}
-      />
-      
-      <FolkTiePost
-        authorName="Mohammed Ahmed"
-        authorAvatar="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100"
-        timestamp="4 hours ago"
-        isExpert={false}
-        isMonumentInDanger={true}
-        category="Heritage Sites"
-        title="Preserving Ancient Kasbahs"
-        description="Learn about the restoration efforts of historical kasbahs in Morocco."
-        imageUrl= {monument2}
-        reactionCount={67}
-        commentCount={12}
-        annotationCount={5}
-        authorHandle='@ayoub-kkkk20'
-        location='jijel-jijel'
-      />
-      </div>
+ 
+ 
+ <div style={{width:'600px', margin:'0 auto', padding:'20px'}}>
+  <FolkTiePost
+    postId="post-001"
+  authorName="Yasmine Kader"
+    authorHandle="@yasmine_k"
+    authorAvatar=""
+    timestamp="3 hours ago"
+    isExpert={false}
+    isMonumentInDanger={false}
+    category="Urban Heritage"
+    location="Algiers, Algeria"
+    title="The Casbah of Algiers: A Living Heritage"
+    description="Walking through the narrow streets of the Casbah, you can still feel centuries of history in every stone. The Ottoman-era architecture blends with everyday life in ways few places on earth can match."
+    imageUrl={monument2}
+    reactionCount={74}
+    commentCount={18}
+    shareCount={9}
+    annotationCount={0}
+    onNavigate={(id) => console.log('Navigate to', id)}
+  />
+ 
+  
+  <FolkTiePost
+    postId="post-002"
+    authorName="Dr. Amine Mansouri"
+    authorHandle="@mansouri_arch"
+    authorAvatar=""
+    timestamp="1 day ago"
+    isExpert={true}
+    isMonumentInDanger={true}
+    category="Ancient Civilization"
+    location="Batna, Algeria"
+    title="Ruins of Timgad: Urgent Conservation Needed"
+    description="Recent seismic activity and uncontrolled vegetation growth are accelerating the deterioration of Timgad's Roman arches. Without immediate intervention, we risk losing irreplaceable 2nd-century structures."
+    imageUrl={monument2}
+    reactionCount={213}
+    commentCount={47}
+    shareCount={31}
+    annotationCount={3}
+    onNavigate={(id) => console.log('Navigate to', id)}
+  />
+ </div>
     </>
   )
 }
