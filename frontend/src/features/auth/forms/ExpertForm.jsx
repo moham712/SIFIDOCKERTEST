@@ -1,10 +1,7 @@
-/**
- * ExpertForm — registration form for verified heritage professionals.
- * Rendered inside SignupPage when the "Expert" tab is active.
- */
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../hooks/useAuth'
+import { useGoogleLogin } from '@react-oauth/google'
 import FormInput from '../../../components/FormInput'
 import FormTextarea from '../../../components/FormTextarea'
 import FormSelect from '../../../components/FormSelect'
@@ -18,6 +15,7 @@ import { EXPERTISE_OPTIONS } from '../constants'
 
 export default function ExpertForm() {
   const navigate = useNavigate()
+  const { register, googleLogin } = useAuth()
 
   const [isLoading, setIsLoading] = useState(false)
   const [formError, setFormError] = useState('')
@@ -56,8 +54,8 @@ export default function ExpertForm() {
     }
     setIsLoading(true)
     try {
-      // TODO: call backend API
-      console.log('Expert signup:', form)
+      // ← Pass profilePic as 4th argument
+      await register(username, email, password, form.profilePic)
       navigate('/home')
     } catch (err) {
       setFormError(err.message || 'Registration failed.')
@@ -66,11 +64,24 @@ export default function ExpertForm() {
     }
   }
 
-  const handleGoogle = () => console.log('Google signup')
+  const handleGoogle = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        const { isNew } = await googleLogin(tokenResponse.access_token)
+        if (isNew) {
+          navigate('/complete-profile')
+        } else {
+          navigate('/home')
+        }
+      } catch (err) {
+        setFormError('Google login failed. Please try again.')
+      }
+    },
+    onError: () => setFormError('Google signup failed. Please try again.')
+  })
 
   return (
     <>
-      {/* Heading */}
       <div className="mb-6 lg:mb-8">
         <h1 className="font-display text-2xl lg:text-[28px] font-bold text-charcoal-500 mb-2 leading-tight">
           <span className="hidden lg:inline">Expert Registration</span>
@@ -82,7 +93,6 @@ export default function ExpertForm() {
         </p>
       </div>
 
-      {/* Profile photo — desktop only */}
       <div className="hidden lg:flex justify-center mb-8">
         <ProfileUpload preview={profilePreview} onFileSelect={handleProfilePic} />
       </div>
@@ -90,7 +100,6 @@ export default function ExpertForm() {
       {formError && <ErrorAlert message={formError} />}
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Mobile: full name */}
         <div className="lg:hidden">
           <FormInput
             label="Full Name"
@@ -101,7 +110,6 @@ export default function ExpertForm() {
           />
         </div>
 
-        {/* Desktop: username */}
         <div className="hidden lg:block">
           <FormInput
             label="Username"
@@ -156,7 +164,6 @@ export default function ExpertForm() {
           onFileChange={(file) => setForm((p) => ({ ...p, certificate: file }))}
         />
 
-        {/* Terms checkbox */}
         <label className="flex items-start gap-3 cursor-pointer">
           <input
             type="checkbox"
@@ -178,7 +185,6 @@ export default function ExpertForm() {
         </Button>
       </form>
 
-      {/* Login link */}
       <p className="mt-5 text-center text-sm text-charcoal-300">
         Already have an account?{' '}
         <Link to="/login" className="text-primary-500 hover:text-primary-600 font-semibold transition-colors">
@@ -188,7 +194,7 @@ export default function ExpertForm() {
 
       <Divider />
 
-      <Button variant="google" onClick={handleGoogle}>
+      <Button variant="google" onClick={() => handleGoogle()}>
         <GoogleIcon />
         Continue with Google
       </Button>

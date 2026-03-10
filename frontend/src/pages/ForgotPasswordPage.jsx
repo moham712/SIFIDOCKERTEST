@@ -1,12 +1,3 @@
-/**
- * ForgotPasswordPage — 4-step password reset flow.
- * Renders a single centered card layout with a top header bar (no split-screen or AuthHeroPanel).
- * 
- * In your router file (e.g. App.jsx or router.jsx), add:
- * <Route path="/forgot-password" element={<ForgotPasswordPage />} />
- * alongside your existing /login and /signup routes
- */
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle } from 'lucide-react'
@@ -14,6 +5,7 @@ import FormInput from '../components/FormInput'
 import Button from '../components/Button'
 import ErrorAlert from '../features/auth/components/ErrorAlert'
 import OtpInput from '../features/auth/components/OtpInput'
+import { api } from '../api'
 
 import logoIcon from '../assets/images/logo.svg'
 import logoText from '../assets/images/logo-text.svg'
@@ -24,41 +16,50 @@ export default function ForgotPasswordPage() {
   const [step, setStep] = useState(1)
   const [isLoading, setIsLoading] = useState(false)
   const [formError, setFormError] = useState('')
-  
+
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  const handleStep1Submit = () => {
+  // Step 1 — Send OTP to email
+  const handleStep1Submit = async () => {
     setFormError('')
     if (!email.trim()) {
       setFormError('Please enter your email address.')
       return
     }
     setIsLoading(true)
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
+    try {
+      await api.post('/forgot-password/', { email })
       setStep(2)
-    }, 1000)
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Failed to send code. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const handleStep2Submit = () => {
+  // Step 2 — Verify OTP
+  const handleStep2Submit = async () => {
     setFormError('')
     if (otp.length !== 6) {
       setFormError('Please enter the complete 6-digit verification code.')
       return
     }
     setIsLoading(true)
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
+    try {
+      await api.post('/verify-reset-otp/', { email, otp })
       setStep(3)
-    }, 1000)
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Invalid or expired code.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const handleStep3Submit = () => {
+  // Step 3 — Reset password
+  const handleStep3Submit = async () => {
     setFormError('')
     if (!newPassword.trim() || !confirmPassword.trim()) {
       setFormError('Please fill in both password fields.')
@@ -73,11 +74,28 @@ export default function ForgotPasswordPage() {
       return
     }
     setIsLoading(true)
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
+    try {
+      await api.post('/reset-password/', { email, otp, new_password: newPassword })
       setStep(4)
-    }, 1000)
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Failed to reset password.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Step 1 — Resend OTP
+  const handleResend = async () => {
+    setFormError('')
+    setIsLoading(true)
+    try {
+      await api.post('/forgot-password/', { email })
+      setOtp('')
+    } catch (err) {
+      setFormError('Failed to resend code.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleEnterSubmit = (e, submitHandler) => {
@@ -89,7 +107,6 @@ export default function ForgotPasswordPage() {
 
   const StepIndicator = () => {
     if (step === 4) return null
-
     return (
       <div className="mb-6">
         <div className="flex items-center gap-2">
@@ -117,7 +134,6 @@ export default function ForgotPasswordPage() {
         return (
           <div onKeyDown={(e) => handleEnterSubmit(e, handleStep1Submit)}>
             <StepIndicator />
-
             <div className="mb-6 lg:mb-7">
               <h1 className="font-display text-2xl lg:text-3xl font-bold text-charcoal-500 mb-2">
                 Forgot your password?
@@ -126,9 +142,7 @@ export default function ForgotPasswordPage() {
                 Enter your email address and we'll send you a verification code.
               </p>
             </div>
-
             {formError && <ErrorAlert message={formError} />}
-
             <div className="space-y-5">
               <FormInput
                 label="Email address"
@@ -138,11 +152,9 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-
               <Button onClick={handleStep1Submit} isLoading={isLoading}>
                 Send verification code
               </Button>
-
               <p className="text-center text-sm text-charcoal-300">
                 Remember your password?{' '}
                 <Link to="/login" className="text-primary-500 hover:text-primary-600 font-semibold transition-colors">
@@ -157,7 +169,6 @@ export default function ForgotPasswordPage() {
         return (
           <div onKeyDown={(e) => handleEnterSubmit(e, handleStep2Submit)}>
             <StepIndicator />
-
             <div className="mb-6 lg:mb-7">
               <h1 className="font-display text-2xl lg:text-3xl font-bold text-charcoal-500 mb-2">
                 Check your inbox
@@ -166,28 +177,22 @@ export default function ForgotPasswordPage() {
                 We sent a 6-digit code to <strong>{email}</strong>. Enter it below to continue.
               </p>
             </div>
-
             {formError && <ErrorAlert message={formError} />}
-
             <div className="space-y-5">
               <div>
                 <label className="block text-sm font-semibold text-charcoal-500 mb-3">
                   Verification code
                 </label>
-                <OtpInput
-                  value={otp}
-                  onChange={setOtp}
-                />
+                <OtpInput value={otp} onChange={setOtp} />
               </div>
-
               <Button onClick={handleStep2Submit} isLoading={isLoading}>
                 Verify code
               </Button>
-
               <p className="text-center text-sm text-charcoal-300">
                 Didn't receive it?{' '}
-                <button 
+                <button
                   type="button"
+                  onClick={handleResend}
                   className="text-primary-500 hover:text-primary-600 font-semibold transition-colors"
                 >
                   Resend code
@@ -201,7 +206,6 @@ export default function ForgotPasswordPage() {
         return (
           <div onKeyDown={(e) => handleEnterSubmit(e, handleStep3Submit)}>
             <StepIndicator />
-
             <div className="mb-6 lg:mb-7">
               <h1 className="font-display text-2xl lg:text-3xl font-bold text-charcoal-500 mb-2">
                 Create new password
@@ -210,9 +214,7 @@ export default function ForgotPasswordPage() {
                 Your new password must be at least 8 characters.
               </p>
             </div>
-
             {formError && <ErrorAlert message={formError} />}
-
             <div className="space-y-5">
               <FormInput
                 label="New Password"
@@ -222,7 +224,6 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
               />
-
               <FormInput
                 label="Confirm Password"
                 type="password"
@@ -231,7 +232,6 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
               />
-
               <Button onClick={handleStep3Submit} isLoading={isLoading}>
                 Reset password
               </Button>
@@ -245,18 +245,11 @@ export default function ForgotPasswordPage() {
             <div className="w-[74px] h-[74px] rounded-full border-2 border-primary-500/25 bg-primary-500/10 flex items-center justify-center mb-6">
               <CheckCircle size={38} className="text-primary-500" />
             </div>
-            
-            <h1 className="font-display text-2xl text-charcoal-500 mb-4">
-              Password reset!
-            </h1>
-            
+            <h1 className="font-display text-2xl text-charcoal-500 mb-4">Password reset!</h1>
             <p className="text-charcoal-300 text-sm mb-8">
               Your password has been successfully updated. You can now log in with your new password.
             </p>
-            
-            <Button onClick={() => navigate('/login')}>
-              Back to login
-            </Button>
+            <Button onClick={() => navigate('/login')}>Back to login</Button>
           </div>
         )
 
@@ -267,13 +260,11 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen bg-cream-50 flex flex-col">
-      {/* Top bar */}
       <header className="flex items-center justify-between px-6 py-5 lg:px-12 lg:py-8">
         <div className="flex items-center gap-2">
           <img src={logoIcon} alt="Folktie" className="w-10 h-10 lg:w-12 lg:h-12" />
           <img src={logoText} alt="Folktie" className="h-6 lg:h-7" />
         </div>
-
         <div className="hidden lg:flex items-center gap-1 text-sm">
           <span className="text-charcoal-300">Remember your password?</span>
           <Link to="/login" className="text-primary-500 hover:text-primary-600 font-semibold transition-colors">
@@ -282,11 +273,9 @@ export default function ForgotPasswordPage() {
         </div>
       </header>
 
-      {/* Form area */}
       <main className="flex-1 flex items-center justify-center px-6 pb-10 lg:px-12">
         <div className="w-full max-w-[420px] rounded-2xl border border-charcoal-100 bg-white px-5 py-6 lg:px-6 lg:py-7 shadow-[0_16px_40px_rgba(42,42,42,0.06)]">
           {renderStepContent()}
-
           <div className="mt-8 text-center text-xs text-charcoal-200">
             <p>&copy; {new Date().getFullYear()} Folktie. All rights reserved.</p>
           </div>

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "users",  # app containing API endpoints
     # third-party libraries
     "rest_framework",
+    "corsheaders",
     "rest_framework.authtoken",
     "drf_yasg",  # swagger/openapi UI for DRF
     # django-allauth and providers
@@ -50,6 +51,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",  # sessions first
     "django.middleware.common.CommonMiddleware",
@@ -128,6 +130,11 @@ USE_I18N = True
 
 USE_TZ = True
 
+import os
+
+# Media files (uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
@@ -157,4 +164,19 @@ REST_FRAMEWORK = {
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+# Add at the bottom of settings.py
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5174",
+    "http://localhost:5173",
+]
+
+# Add these new lines
+CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://localhost:5174",
 ]

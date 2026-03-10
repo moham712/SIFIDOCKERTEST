@@ -33,16 +33,21 @@ export default function AmateurProfilePage() {
   const [user, setUser] = useState(MOCK_USER)
   const { collapsed: sidebarCollapsed, toggle: toggleSidebar } = useSidebar()
 
-  const handleSave = (updatedData) => {
-    setUser((prev) => ({
-      ...prev,
-      username: updatedData.username || prev.username,
-      email: updatedData.email || prev.email,
-      bio: updatedData.bio || prev.bio,
-      avatar: updatedData.avatarFile ? URL.createObjectURL(updatedData.avatarFile) : prev.avatar,
-      banner: updatedData.bannerFile ? URL.createObjectURL(updatedData.bannerFile) : prev.banner,
-    }))
-  }
+ const handleSave = (updatedData) => {
+  setUser((prev) => ({
+    ...prev,
+    username: updatedData.username || prev.username,
+    email: updatedData.email || prev.email,
+    bio: updatedData.bio || prev.bio,
+    // Use Django URL if file was uploaded, otherwise keep existing
+    avatar: updatedData.avatarFile
+      ? updatedData.profile_picture || URL.createObjectURL(updatedData.avatarFile)
+      : prev.avatar,
+    banner: updatedData.bannerFile
+      ? updatedData.banner_picture || URL.createObjectURL(updatedData.bannerFile)
+      : prev.banner,
+  }))
+}
 
   return (
     <div className="min-h-screen bg-cream-50">

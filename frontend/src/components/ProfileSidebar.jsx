@@ -13,7 +13,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import logoIcon from '../assets/images/logo.svg'
 import logoText from '../assets/images/logo-text.svg'
 import {

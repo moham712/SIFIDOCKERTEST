@@ -23,41 +23,52 @@ from google.auth.transport import requests as google_requests
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def google_login(request):
-    google_token = request.data.get("token")
+    access_token = request.data.get("token")
 
-    if not google_token:
+    if not access_token:
         return Response({"message": "Token is required."}, status=400)
 
     try:
-        # Verify the Google token
-        idinfo = id_token.verify_oauth2_token(
-            google_token,
-            google_requests.Request(),
-            "129899679789-vg350d43askhcgm1e7vanksbnqmu8nhi.apps.googleusercontent.com",  # paste your client id here
+        import requests as req
+
+        google_response = req.get(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
         )
 
+        if google_response.status_code != 200:
+            return Response({"message": "Invalid Google token."}, status=400)
+
+        idinfo = google_response.json()
         email = idinfo.get("email")
-        username = idinfo.get("name")
+        username = idinfo.get("name", "").replace(" ", "_")
 
-        # Get or create user
+        if not email:
+            return Response({"message": "Could not get email from Google."}, status=400)
+
         user, created = User.objects.get_or_create(
-            email=email, defaults={"username": username}
+            email=email, defaults={"username": username, "is_verified": True}
         )
 
-        # Get or create token
         token, _ = Token.objects.get_or_create(user=user)
 
         return Response(
             {
                 "message": "Login successful",
                 "token": token.key,
-                "user": {"id": user.id, "username": user.username, "email": user.email},
+                "is_new": created,  # ← tells React if this is a new user
+                "user": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                    "biography": user.biography if hasattr(user, "biography") else "",
+                },
             },
             status=200,
         )
 
-    except ValueError:
-        return Response({"message": "Invalid Google token."}, status=400)
+    except Exception as e:
+        return Response({"message": f"Google login failed: {str(e)}"}, status=400)
 
 
 @api_view(["POST"])
@@ -106,9 +117,11 @@ def register(request):
     username = request.data.get("username")
     password = request.data.get("password")
     email = request.data.get("email")
+    profile_picture = request.FILES.get("profile_picture")  # ← use FILES not data
     if (not username) or (not password) or (not email):
         return Response(
-            {"message": "Username, password and email are required. FROM REG"}, status=200
+            {"message": "Username, password and email are required. FROM REG"},
+            status=200,
         )
     # Pass the data from frontend to the serializer
     serializer = RegisterSerializer(data=request.data)
@@ -130,7 +143,12 @@ def register(request):
 
     if User.objects.filter(username=username).exists():
         return Response({"message": "User already exists!"}, status=400)
-    user = User.objects.create_user(username=username, password=password, email=email)
+    user = User.objects.create_user(
+        username=username,
+        password=password,
+        email=email,
+        profile_picture=profile_picture,
+    )
     token = Token.objects.create(user=user)
     token2 = str(uuid.uuid4())
     user.verification_token = token2
@@ -149,7 +167,17 @@ def register(request):
         {
             "message": "Registration successful",
             "token": token.key,
-            "user": {"id": user.id, "username": user.username, "email": user.email},
+            "token2": token2,
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "profile_picture": (
+                    request.build_absolute_uri(user.profile_picture.url)
+                    if user.profile_picture
+                    else None
+                ),
+            },
         },
         status=200,
     )
@@ -190,7 +218,8 @@ def update_profile(request):
     username = request.data.get("username")
     email = request.data.get("email")
     biography = request.data.get("biography")
-    profile_picture = request.data.get("profile_picture")
+    profile_picture = request.FILES.get("profile_picture")  # ← use FILES not data
+    banner_picture = request.FILES.get("banner_picture")  # ← use FILES not data
 
     if username:
         user.username = username
@@ -200,8 +229,11 @@ def update_profile(request):
         user.biography = biography
     if profile_picture:
         user.profile_picture = profile_picture
+    if banner_picture:
+        user.banner_picture = banner_picture
 
     user.save()
+
     return Response(
         {
             "message": "Profile updated successfully.",
@@ -210,8 +242,108 @@ def update_profile(request):
                 "username": user.username,
                 "email": user.email,
                 "biography": user.biography,
-                "profile_picture": user.profile_picture,
+                "profile_picture": (
+                    request.build_absolute_uri(user.profile_picture.url)
+                    if user.profile_picture
+                    else None
+                ),
+                "banner_picture": (
+                    request.build_absolute_uri(user.banner_picture.url)
+                    if user.banner_picture
+                    else None
+                ),
             },
         },
         status=200,
     )
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_profile(request):
+    user = request.user
+    return Response(
+        {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "biography": user.biography,
+            "profile_picture": (
+                request.build_absolute_uri(user.profile_picture.url)
+                if user.profile_picture
+                else None
+            ),
+            "banner_picture": (
+                request.build_absolute_uri(user.banner_picture.url)
+                if user.banner_picture
+                else None
+            ),
+        },
+        status=200,
+    )
+
+import random
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def forgot_password(request):
+    email = request.data.get("email")
+    if not email:
+        return Response({"message": "Email is required."}, status=400)
+
+    try:
+        user = User.objects.get(email=email)
+        # Generate 6-digit OTP
+        otp = str(random.randint(100000, 999999))
+        user.password_reset_token = otp
+        user.save()
+
+        send_mail(
+            subject="Password Reset Code - Heritage Community",
+            message=f"Hello {user.username},\n\nYour password reset code is: {otp}\n\nThis code expires in 15 minutes.\n\nIf you did not request this, ignore this email.",
+            from_email="noreply@heritagecommunity.com",
+            recipient_list=[email],
+            fail_silently=False,
+        )
+        return Response({"message": "Verification code sent to your email."}, status=200)
+    except User.DoesNotExist:
+        return Response({"message": "No account found with that email."}, status=400)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def verify_reset_otp(request):
+    email = request.data.get("email")
+    otp = request.data.get("otp")
+
+    if not email or not otp:
+        return Response({"message": "Email and code are required."}, status=400)
+
+    try:
+        user = User.objects.get(email=email)
+        if user.password_reset_token != otp:
+            return Response({"message": "Invalid or expired code."}, status=400)
+        return Response({"message": "Code verified successfully."}, status=200)
+    except User.DoesNotExist:
+        return Response({"message": "No account found with that email."}, status=400)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def reset_password(request):
+    email = request.data.get("email")
+    otp = request.data.get("otp")
+    new_password = request.data.get("new_password")
+
+    if not email or not otp or not new_password:
+        return Response({"message": "Email, code and new password are required."}, status=400)
+
+    try:
+        user = User.objects.get(email=email)
+        if user.password_reset_token != otp:
+            return Response({"message": "Invalid or expired code."}, status=400)
+        user.set_password(new_password)
+        user.password_reset_token = ""
+        user.save()
+        return Response({"message": "Password reset successful."}, status=200)
+    except User.DoesNotExist:
+        return Response({"message": "No account found with that email."}, status=400)

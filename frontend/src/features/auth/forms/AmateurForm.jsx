@@ -1,10 +1,7 @@
-/**
- * AmateurForm — registration form for community contributors.
- * Rendered inside SignupPage when the "Amateur" tab is active.
- */
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../hooks/useAuth'
+import { useGoogleLogin } from '@react-oauth/google'
 import FormInput from '../../../components/FormInput'
 import FormTextarea from '../../../components/FormTextarea'
 import Button from '../../../components/Button'
@@ -15,6 +12,7 @@ import ProfileUpload from '../components/ProfileUpload'
 
 export default function AmateurForm({ onSwitchToExpert }) {
   const navigate = useNavigate()
+  const { register, googleLogin } = useAuth()
 
   const [isLoading, setIsLoading] = useState(false)
   const [formError, setFormError] = useState('')
@@ -46,8 +44,8 @@ export default function AmateurForm({ onSwitchToExpert }) {
     }
     setIsLoading(true)
     try {
-      // TODO: call backend API
-      console.log('Amateur signup:', form)
+      // ← Pass profilePic as 4th argument
+      await register(username, email, password, form.profilePic)
       navigate('/home')
     } catch (err) {
       setFormError(err.message || 'Registration failed.')
@@ -56,11 +54,24 @@ export default function AmateurForm({ onSwitchToExpert }) {
     }
   }
 
-  const handleGoogle = () => console.log('Google signup')
+  const handleGoogle = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        const { isNew } = await googleLogin(tokenResponse.access_token)
+        if (isNew) {
+          navigate('/complete-profile')
+        } else {
+          navigate('/home')
+        }
+      } catch (err) {
+        setFormError('Google login failed. Please try again.')
+      }
+    },
+    onError: () => setFormError('Google signup failed. Please try again.')
+  })
 
   return (
     <>
-      {/* Heading */}
       <div className="mb-6 lg:mb-8">
         <h1 className="font-display text-2xl lg:text-[28px] font-bold text-charcoal-500 mb-2 leading-tight">
           <span className="hidden lg:inline">Create Account</span>
@@ -72,7 +83,6 @@ export default function AmateurForm({ onSwitchToExpert }) {
         </p>
       </div>
 
-      {/* Profile photo — desktop only */}
       <div className="hidden lg:flex justify-center mb-8">
         <ProfileUpload preview={profilePreview} onFileSelect={handleProfilePic} />
       </div>
@@ -80,7 +90,6 @@ export default function AmateurForm({ onSwitchToExpert }) {
       {formError && <ErrorAlert message={formError} />}
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Mobile: first + last name side-by-side */}
         <div className="lg:hidden grid grid-cols-2 gap-3">
           <FormInput
             label="First Name"
@@ -103,7 +112,6 @@ export default function AmateurForm({ onSwitchToExpert }) {
           />
         </div>
 
-        {/* Desktop: username */}
         <div className="hidden lg:block">
           <FormInput
             label="Username"
@@ -146,7 +154,6 @@ export default function AmateurForm({ onSwitchToExpert }) {
         </Button>
       </form>
 
-      {/* Login link */}
       <p className="mt-5 text-center text-sm text-charcoal-300">
         Already have an account?{' '}
         <Link to="/login" className="text-primary-500 hover:text-primary-600 font-semibold transition-colors">
@@ -156,12 +163,11 @@ export default function AmateurForm({ onSwitchToExpert }) {
 
       <Divider />
 
-      <Button variant="google" onClick={handleGoogle}>
+      <Button variant="google" onClick={() => handleGoogle()}>
         <GoogleIcon />
         Continue with Google
       </Button>
 
-      {/* Mobile: expert nudge */}
       <div className="lg:hidden mt-6 text-center text-sm text-charcoal-300">
         <p>
           Are you an academic or historian?{' '}

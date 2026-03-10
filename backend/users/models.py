@@ -10,7 +10,18 @@ class User(AbstractUser):
     verification_token = models.CharField(max_length=100, blank=True) 
     expertise_type = models.CharField(max_length=100, blank=True, null=True)
     biography = models.CharField(max_length=130, blank=True, null=True)
-    profile_picture = models.CharField(max_length=255, blank=True, null=True)
+    password_reset_token = models.CharField(max_length=100, blank=True)
+    # ← Changed from CharField to ImageField
+    profile_picture = models.ImageField(
+        upload_to='profile_pictures/',
+        blank=True,
+        null=True
+    )
+    banner_picture = models.ImageField(
+        upload_to='banner_pictures/',
+        blank=True,
+        null=True
+    )
     specialite = models.CharField(max_length=100, blank=True, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)

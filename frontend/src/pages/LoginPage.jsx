@@ -1,13 +1,7 @@
-/**
- * LoginPage — split-screen authentication page.
- *
- * Desktop  : AuthHeroPanel (left) + login form (right)
- * Mobile   : compact single-column form
- */
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
+import { useGoogleLogin } from '@react-oauth/google'
 import FormInput from '../components/FormInput'
 import Button from '../components/Button'
 import AuthHeroPanel from '../features/auth/components/AuthHeroPanel'
@@ -21,7 +15,7 @@ import loginHero from '../assets/images/login.jpg'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login, isLoading } = useAuth()
+  const { login, googleLogin, isLoading } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -42,29 +36,36 @@ export default function LoginPage() {
     }
   }
 
-  const handleGoogle = () => console.log('Google login')
+  const handleGoogle = useGoogleLogin({
+  onSuccess: async (tokenResponse) => {
+  try {
+    const { isNew } = await googleLogin(tokenResponse.access_token)
+    if (isNew) {
+      navigate('/complete-profile')  // new user → complete profile
+    } else {
+      navigate('/home')              // existing user → go home
+    }
+  } catch (err) {
+    setFormError('Google login failed. Please try again.')
+  }
+},
+    onError: () => setFormError('Google login failed. Please try again.')
+  })
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-cream-50">
-
-      {/* ── Hero (desktop) ── */}
       <AuthHeroPanel
         imageSrc={loginHero}
         heading="Preserve the stories etched in stone."
         subtext="Join a community dedicated to documenting and protecting Algeria's rich architectural legacy."
       />
 
-      {/* ── Form side ── */}
       <div className="flex-1 flex flex-col">
-
-        {/* Top bar */}
         <header className="flex items-center justify-between px-6 py-5 lg:px-12 lg:py-8">
-          {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2">
             <img src={logoIcon} alt="Folktie" className="w-10 h-10" />
             <img src={logoText} alt="Folktie" className="h-6" />
           </div>
-
           <div className="ml-auto flex items-center gap-1 text-sm">
             <span className="text-charcoal-300">New here?</span>
             <Link to="/signup" className="text-primary-500 hover:text-primary-600 font-semibold transition-colors">
@@ -73,17 +74,13 @@ export default function LoginPage() {
           </div>
         </header>
 
-        {/* Centred form card */}
         <main className="flex-1 flex items-center justify-center px-6 pb-10 lg:px-12">
           <div className="w-full max-w-[420px]">
-
-            {/* Logo + brand (desktop) */}
             <div className="hidden lg:flex items-center gap-3 mb-10">
               <img src={logoIcon} alt="Folktie" className="w-14 h-14" />
               <img src={logoText} alt="Folktie" className="h-8" />
             </div>
 
-            {/* Heading */}
             <h2 className="font-display text-2xl lg:text-3xl font-bold text-charcoal-500 mb-2">
               Welcome back
             </h2>
@@ -93,7 +90,6 @@ export default function LoginPage() {
 
             {formError && <ErrorAlert message={formError} />}
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
               <FormInput
                 label="Email address"
@@ -103,7 +99,6 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-
               <FormInput
                 label="Password"
                 type="password"
@@ -112,13 +107,11 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
-
               <div className="flex justify-end -mt-1">
                 <Link to="/forgot-password" className="text-xs font-medium text-primary-500 hover:text-primary-600 transition-colors">
                   Forgot password?
                 </Link>
               </div>
-
               <Button type="submit" isLoading={isLoading}>
                 Log in
               </Button>
@@ -126,12 +119,11 @@ export default function LoginPage() {
 
             <Divider />
 
-            <Button variant="google" onClick={handleGoogle}>
+            <Button variant="google" onClick={() => handleGoogle()}>
               <GoogleIcon />
               Continue with Google
             </Button>
 
-            {/* Footer */}
             <div className="mt-8 space-y-3 text-center text-xs text-charcoal-200">
               <p className="lg:hidden">
                 Don't have an account?{' '}
