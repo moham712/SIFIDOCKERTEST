@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProfileSidebar from '../components/ProfileSidebar';
-import { Camera, TriangleAlert, Loader2 } from 'lucide-react';
 
 const CATEGORIES = [
   'Roman Heritage',
@@ -30,6 +29,8 @@ function MapPicker({ onConfirm, onClose, initialPin }) {
   const mapInstanceRef = useRef(null);
   const markerRef = useRef(null);
   const [pin, setPin] = useState(initialPin || null);
+  const [search, setSearch] = useState('');
+  const [searchError, setSearchError] = useState('');
 
   useEffect(() => {
     if (!document.getElementById('leaflet-css')) {
@@ -67,16 +68,53 @@ function MapPicker({ onConfirm, onClose, initialPin }) {
     return () => { if (mapInstanceRef.current) { mapInstanceRef.current.remove(); mapInstanceRef.current = null; } };
   }, []);
 
+  // Simple search using Nominatim API
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    setSearchError('');
+    if (!search.trim()) return;
+    try {
+      const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(search)}`);
+      const data = await resp.json();
+      if (data.length === 0) {
+        setSearchError('No results found.');
+        return;
+      }
+      const { lat, lon } = data[0];
+      setPin({ lat: parseFloat(lat), lng: parseFloat(lon) });
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.setView([lat, lon], 13);
+        if (markerRef.current) markerRef.current.remove();
+        const L = window.L;
+        const pinIcon = L.divIcon({
+          className: '',
+          html: `<div style="width:26px;height:26px;background:#C0392B;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>`,
+          iconSize: [26, 26], iconAnchor: [13, 26],
+        });
+        markerRef.current = L.marker([lat, lon], { icon: pinIcon }).addTo(mapInstanceRef.current);
+      }
+    } catch {
+      setSearchError('Search failed. Try again.');
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#E6D3A3]">
           <div>
             <h3 className="font-semibold text-[#1A1A1A] text-base">Pin Danger Location</h3>
-            <p className="text-xs text-[#9A8A76] mt-0.5">Click on the map to mark the endangered site</p>
+            <p className="text-xs text-[#9A8A76] mt-0.5">Click on the map or search for a place to mark the endangered site</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg text-[#9A8A76] hover:text-[#2A2A2A] hover:bg-[#F0EAE0] transition-colors text-lg">✕</button>
         </div>
+        <form onSubmit={handleSearch} className="flex items-center gap-2 px-5 py-3 border-b border-[#E6D3A3] bg-[#FAF8F3]">
+          <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+            placeholder="Search for a place or monument..."
+            className="flex-1 px-3 py-2 rounded-lg border border-[#E0D5C5] text-sm focus:outline-none focus:ring-2 focus:ring-red-400/30" />
+          <button type="submit" className="px-4 py-2 rounded-lg bg-[#B86A3C] text-white font-medium text-sm hover:bg-[#A05A30]">Search</button>
+          {searchError && <span className="text-xs text-red-500 ml-2">{searchError}</span>}
+        </form>
         <div ref={mapRef} style={{ height: '380px', width: '100%' }} />
         <div className="flex items-center justify-between px-5 py-4 border-t border-[#E6D3A3] bg-[#FAF8F3]">
           <div className="text-sm">
@@ -126,7 +164,10 @@ function PhotoUpload({ photos, onAdd, onRemove, error }) {
             {photos.length === 0 && (
               <span className="absolute top-1.5 right-1.5 text-[10px] font-semibold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">Required</span>
             )}
-            <Camera size={24} strokeWidth={1.5} />
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+            </svg>
             <span className="text-xs font-medium">Add photos of damage</span>
             <span className="text-[10px] text-[#B8A898]">{photos.length}/{MAX}</span>
           </label>
@@ -282,16 +323,16 @@ export default function CrisisHubPage() {
             <p className="text-[#7A6A5A] text-sm">Urgent action needed. Document threats to our architectural heritage.</p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E6D3A3]/60 p-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-[#E6D3A3]/60 p-8" style={{ maxWidth: '700px', margin: '0 auto' }}>
 
             {/* Tabs */}
             <div className="flex rounded-xl border border-[#E0D5C5] overflow-hidden mb-7">
               <button type="button" onClick={() => navigate('/contribute')}
-                className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium text-[#7A6A5A] hover:bg-[#F5F0E8] transition-colors border-r border-[#E0D5C5]">
-                <span>🏛</span> Standard Heritage Post
+                className="flex-1 flex items-center justify-center gap-2 py-3 text-base font-semibold border-r border-[#E0D5C5] transition-all bg-white text-[#7A6A5A] hover:bg-[#F5F0E8]">
+                <span className="text-xl">🏛</span> Standard Heritage Post
               </button>
-              <button type="button" className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium text-amber-600 bg-amber-50">
-                <span>⚠</span> Monument in Danger
+              <button type="button" className="flex-1 flex items-center justify-center gap-2 py-3 text-base font-semibold bg-gradient-to-r from-amber-200 via-amber-50 to-amber-100 text-amber-700">
+                <span className="text-xl">⚠</span> Monument in Danger
               </button>
             </div>
 
@@ -413,7 +454,9 @@ export default function CrisisHubPage() {
                   {errors.submit && <p className="text-xs text-red-500 mr-3">{errors.submit}</p>}
                   <button type="button" onClick={handleSubmit} disabled={isLoading}
                     className="flex items-center gap-2 bg-[#B86A3C] hover:bg-[#A05A30] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition-colors shadow-sm">
-                    {isLoading ? <><Loader2 size={16} className="animate-spin" /> Submitting...</> : <><span>Submit Danger Alert</span><TriangleAlert size={16} strokeWidth={2} /></>
+                    {isLoading ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> Submitting...</> : <><span>Submit Danger Alert</span><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                    </svg></>
                     }
                   </button>
                 </div>
