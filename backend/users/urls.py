@@ -1,6 +1,6 @@
 from django.urls import path
 from .views import (
-    google_login, register, Login, verify_email,
+    google_login, logout, register, Login, verify_email,
     update_profile, get_profile,
     forgot_password, verify_reset_otp, reset_password
 )
@@ -15,4 +15,5 @@ urlpatterns = [
     path("forgot-password/", forgot_password, name="forgot_password"),
     path("verify-reset-otp/", verify_reset_otp, name="verify_reset_otp"),
     path("reset-password/", reset_password, name="reset_password"),
+    path("logout/", logout, name="logout"),
 ]

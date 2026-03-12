@@ -32,7 +32,6 @@ export function AuthProvider({ children }) {
     }
   }
 
-  // ← Updated to send FormData with profile picture
   const register = async (username, email, password, profilePic = null) => {
     setIsLoading(true)
     setError(null)
@@ -43,12 +42,12 @@ export function AuthProvider({ children }) {
       data.append('password', password)
       if (profilePic) data.append('profile_picture', profilePic)
 
-      const res = await api.post('/register/', data, {
+      await api.post('/register/', data, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
-      localStorage.setItem('token', res.data.token)
-      localStorage.setItem('user', JSON.stringify(res.data.user))
-      setUser(res.data.user)
+      // ← Do NOT save token or set user here
+      // User must verify email first before they can log in
+
     } catch (err) {
       const msg = err.response?.data?.message || 'Registration failed.'
       setError(msg)
@@ -94,12 +93,18 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const logout = () => {
+  const logout = async () => {
+  try {
+    await api.post('/logout/')
+  } catch (err) {
+    // even if it fails, clear local state
+  } finally {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
     setError(null)
   }
+}
 
   return (
     <AuthContext.Provider value={{

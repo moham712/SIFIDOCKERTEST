@@ -51,8 +51,9 @@ export default function ProfileSidebar({
 
   const items = NAV_ITEMS.filter((item) => !item.expertOnly || isExpert)
 
-  const handleLogout = () => {
-    logout()
+  // ← async so it waits for the backend token deletion before redirecting
+  const handleLogout = async () => {
+    await logout()
     navigate('/login')
   }
 
@@ -216,9 +217,9 @@ export default function ProfileSidebar({
               })}
 
               <button
-                onClick={() => {
+                onClick={async () => {
                   setMobileOpen(false)
-                  handleLogout()
+                  await handleLogout()
                 }}
                 className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium w-full text-[#2A2A2A] hover:bg-[#B86A3C]/15 hover:text-[#B86A3C] transition-colors cursor-pointer"
               >

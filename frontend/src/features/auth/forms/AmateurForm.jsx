@@ -35,27 +35,27 @@ export default function AmateurForm({ onSwitchToExpert }) {
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setFormError('')
-    const { username, email, password } = form
-    if (!username || !email || !password) {
-      setFormError('Please fill in all required fields.')
-      return
-    }
-    setIsLoading(true)
-    try {
-      // ← Pass profilePic as 4th argument
-      await register(username, email, password, form.profilePic)
-      navigate('/home')
-    } catch (err) {
-      setFormError(err.message || 'Registration failed.')
-    } finally {
-      setIsLoading(false)
-    }
+  e.preventDefault()
+  setFormError('')
+  const { username, email, password } = form
+  if (!username || !email || !password) {
+    setFormError('Please fill in all required fields.')
+    return
   }
+  setIsLoading(true)
+  try {
+    await register(username, email, password, form.profilePic)
+    navigate('/verify-pending', { state: { email } }) // ← changed from /home
+  } catch (err) {
+    setFormError(err.message || 'Registration failed.')
+  } finally {
+    setIsLoading(false)
+  }
+}
 
   const handleGoogle = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
+      console.log('Google token response:', tokenResponse) // ← debug
       try {
         const { isNew } = await googleLogin(tokenResponse.access_token)
         if (isNew) {
@@ -67,7 +67,10 @@ export default function AmateurForm({ onSwitchToExpert }) {
         setFormError('Google login failed. Please try again.')
       }
     },
-    onError: () => setFormError('Google signup failed. Please try again.')
+    onError: (err) => {
+      console.log('Google error:', err) // ← debug
+      setFormError('Google signup failed. Please try again.')
+    }
   })
 
   return (

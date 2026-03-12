@@ -10,6 +10,8 @@ import ContributePage from './pages/ContributePage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomeFeedPage from './pages/HomeFeedPage'
 import CompleteProfilePage from './pages/CompleteProfilePage'
+import VerifyPendingPage from './pages/VerifyPendingPage'
+import VerifyEmailPage from './pages/VerifyEmailPage' // ← new
 
 export default function App() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
             <Route path="/contribute" element={<ContributePage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/complete-profile" element={<CompleteProfilePage />} />
+            <Route path="/verify-pending" element={<VerifyPendingPage />} />
+            <Route path="/verify-email/:token" element={<VerifyEmailPage />} /> {/* ← new */}
             <Route path="/" element={<Navigate to="/login" replace />} />
           </Routes>
         </SidebarProvider>

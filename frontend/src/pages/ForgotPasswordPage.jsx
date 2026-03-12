@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle } from 'lucide-react'
 import FormInput from '../components/FormInput'
@@ -21,6 +21,14 @@ export default function ForgotPasswordPage() {
   const [otp, setOtp] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+
+  // ← Auto redirect to login after password reset
+  useEffect(() => {
+    if (step === 4) {
+      const timer = setTimeout(() => navigate('/login'), 3000)
+      return () => clearTimeout(timer)
+    }
+  }, [step, navigate])
 
   // Step 1 — Send OTP to email
   const handleStep1Submit = async () => {
@@ -246,8 +254,12 @@ export default function ForgotPasswordPage() {
               <CheckCircle size={38} className="text-primary-500" />
             </div>
             <h1 className="font-display text-2xl text-charcoal-500 mb-4">Password reset!</h1>
-            <p className="text-charcoal-300 text-sm mb-8">
-              Your password has been successfully updated. You can now log in with your new password.
+            <p className="text-charcoal-300 text-sm mb-2">
+              Your password has been successfully updated.
+            </p>
+            {/* ← countdown message */}
+            <p className="text-charcoal-200 text-xs mb-8">
+              Redirecting to login in 3 seconds...
             </p>
             <Button onClick={() => navigate('/login')}>Back to login</Button>
           </div>

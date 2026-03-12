@@ -54,9 +54,8 @@ export default function ExpertForm() {
     }
     setIsLoading(true)
     try {
-      // ← Pass profilePic as 4th argument
       await register(username, email, password, form.profilePic)
-      navigate('/home')
+      navigate('/verify-pending', { state: { email } }) // ← changed from /home
     } catch (err) {
       setFormError(err.message || 'Registration failed.')
     } finally {

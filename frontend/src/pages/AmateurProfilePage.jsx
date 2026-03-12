@@ -1,26 +1,11 @@
-/**
- * AmateurProfilePage — profile page for community contributors.
- *
- * Layout: Collapsible sidebar (left) + Content (right)
- * Sections: Sand gradient header, "My Gallery" + "Badges" tabs, Edit modal
- */
-
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import ProfileSidebar from '../components/ProfileSidebar'
 import { useSidebar } from '../context/SidebarContext'
+import { useAuth } from '../hooks/useAuth'
+import { api } from '../api'
 import ProfileHeader from '../features/profile/components/ProfileHeader'
 import GalleryGrid from '../features/profile/components/GalleryGrid'
 import EditProfileModal from '../features/profile/components/EditProfileModal'
-
-/* Mock user data — replace with real data from API / context */
-const MOCK_USER = {
-  name: 'Yasmine Houari',
-  username: '@yasmine_h',
-  email: 'yasmine@example.com',
-  bio: 'Heritage enthusiast documenting the beauty of Tlemcen.',
-  avatar: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&q=80',
-  banner: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&q=80',
-}
 
 const MOCK_STATS = {
   contributions: 12,
@@ -30,28 +15,66 @@ const MOCK_STATS = {
 
 export default function AmateurProfilePage() {
   const [editOpen, setEditOpen] = useState(false)
-  const [user, setUser] = useState(MOCK_USER)
+  const { user: authUser, updateProfile } = useAuth()
   const { collapsed: sidebarCollapsed, toggle: toggleSidebar } = useSidebar()
 
- const handleSave = (updatedData) => {
-  setUser((prev) => ({
-    ...prev,
-    username: updatedData.username || prev.username,
-    email: updatedData.email || prev.email,
-    bio: updatedData.bio || prev.bio,
-    // Use Django URL if file was uploaded, otherwise keep existing
-    avatar: updatedData.avatarFile
-      ? updatedData.profile_picture || URL.createObjectURL(updatedData.avatarFile)
-      : prev.avatar,
-    banner: updatedData.bannerFile
-      ? updatedData.banner_picture || URL.createObjectURL(updatedData.bannerFile)
-      : prev.banner,
-  }))
-}
+  const [user, setUser] = useState({
+    name: authUser?.username || '',
+    username: authUser?.username || '',
+    email: authUser?.email || '',
+    bio: authUser?.biography || '',
+    avatar: authUser?.profile_picture || '',
+    banner: authUser?.banner_picture || '',
+  })
+
+  // ← Fetch fresh profile from API on mount
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await api.get('/get-profile/')
+        setUser({
+          name: res.data.username,
+          username: res.data.username,
+          email: res.data.email,
+          bio: res.data.biography || '',
+          avatar: res.data.profile_picture || '',
+          banner: res.data.banner_picture || '',
+        })
+      } catch (err) {
+        console.error('Failed to fetch profile:', err)
+      }
+    }
+    fetchProfile()
+  }, [])
+
+  const handleSave = async (updatedData) => {
+    try {
+      const formData = new FormData()
+      if (updatedData.username) formData.append('username', updatedData.username)
+      if (updatedData.email) formData.append('email', updatedData.email)
+      if (updatedData.bio) formData.append('biography', updatedData.bio)
+      if (updatedData.avatarFile) formData.append('profile_picture', updatedData.avatarFile)
+      if (updatedData.bannerFile) formData.append('banner_picture', updatedData.bannerFile)
+
+      await updateProfile(formData)
+
+      // ← Refresh profile from API after save
+      const res = await api.get('/get-profile/')
+      setUser({
+        name: res.data.username,
+        username: res.data.username,
+        email: res.data.email,
+        bio: res.data.biography || '',
+        avatar: res.data.profile_picture || '',
+        banner: res.data.banner_picture || '',
+      })
+    } catch (err) {
+      console.error('Failed to update profile:', err)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-cream-50">
-      {/* Collapsible sidebar */}
       <ProfileSidebar
         isExpert={false}
         collapsed={sidebarCollapsed}
@@ -59,7 +82,6 @@ export default function AmateurProfilePage() {
         activeItem="profile"
       />
 
-      {/* Main content — offset adjusts with sidebar collapse */}
       <main
         className={`pb-20 lg:pb-0 transition-all duration-300 ${
           sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[240px]'
@@ -73,14 +95,12 @@ export default function AmateurProfilePage() {
             onEditClick={() => setEditOpen(true)}
             statLabels={{ first: 'CONTRIBUTIONS' }}
           />
-
           <div className="px-4 sm:px-6 pb-6">
             <GalleryGrid tabs={['My Gallery']} />
           </div>
         </div>
       </main>
 
-      {/* Edit modal */}
       <EditProfileModal
         isOpen={editOpen}
         onClose={() => setEditOpen(false)}
