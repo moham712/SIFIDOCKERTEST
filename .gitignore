@@ -1,0 +1,19 @@
+# Environment variables (contains passwords)
+
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.virtualenvs/
+media/
+
+# Node
+node_modules/
+dist/
+
+# Docker
+postgres_data/
+
+# VS Code
+.vscode/

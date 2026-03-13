@@ -15,6 +15,9 @@ psycopg2-binary = "*"
 cryptography = "*"
 google-auth = "*"
 drf-yasg = "*"
+dj-database-url = "*"
+django-cors-headers = "*"
+rsa = "*"
 
 [dev-packages]
 ipython = "*"

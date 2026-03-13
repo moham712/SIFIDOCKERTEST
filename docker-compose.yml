@@ -1,0 +1,56 @@
+services:
+
+  db:
+    image: postgres:16
+    container_name: heritage_db
+    environment:
+      POSTGRES_DB: heritage_db
+      POSTGRES_USER: heritage_user_db
+      POSTGRES_PASSWORD: SIFISIFI
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U heritage_user_db -d heritage_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: heritage_backend
+    env_file:
+      - .env
+    environment:
+      - DEBUG=True
+      - DATABASE_URL=postgresql://heritage_user_db:SIFISIFI@db:5432/heritage_db
+      - SECRET_KEY=django-insecure-o+5xt3+k=9on-4=en$k$oz%w-qu
+      - EMAIL_HOST_USER=sifimmohamed@gmail.com
+      - EMAIL_HOST_PASSWORD=sydq xzkq elsi xdxo
+    volumes:
+      - ./backend:/app
+      - media_files:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: heritage_frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  media_files:
